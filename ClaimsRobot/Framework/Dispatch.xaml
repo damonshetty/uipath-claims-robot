@@ -1,0 +1,75 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Dispatch"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:sdata="clr-namespace:System.Data;assembly=System.Data.Common"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:String))" />
+  </x:Members>
+  <sap2010:ExpressionActivityEditor.ExpressionActivityEditor>C#</sap2010:ExpressionActivityEditor.ExpressionActivityEditor>
+  <sap2010:WorkflowViewState.IdRef>Dispatch_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Dispatch claims to the local queue" sap2010:WorkflowViewState.IdRef="Sequence_Dispatch">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="sdata:DataTable" Name="claimsTable" />
+    </Sequence.Variables>
+    <ui:LogMessage DisplayName="Log dispatch" Level="Info" Message="[&quot;Dispatching claims from &quot; + in_Config[&quot;InputFile&quot;]]" sap2010:WorkflowViewState.IdRef="LogMessage_Dispatch" />
+    <ui:InvokeWorkflowFile DisplayName="Create queue" sap2010:WorkflowViewState.IdRef="Invoke_CreateQueue" WorkflowFileName="Coded/CreateQueue.cs">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="queuePath">[in_Config["QueueFile"]]</InArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:ReadRange AddHeaders="True" DataTable="[claimsTable]" DisplayName="Read Range Workbook Claims" Range="{x:Null}" SheetName="[in_Config[&quot;InputSheet&quot;]]" WorkbookPath="[in_Config[&quot;InputFile&quot;]]" sap2010:WorkflowViewState.IdRef="ReadRange_Claims" />
+    <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[claimsTable]" DisplayName="For each claim row" sap2010:WorkflowViewState.IdRef="ForEachRow_Claims">
+      <ui:ForEachRow.Body>
+        <ActivityAction x:TypeArguments="sdata:DataRow">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="sdata:DataRow" Name="CurrentRow" />
+          </ActivityAction.Argument>
+          <ui:InvokeWorkflowFile DisplayName="Append claim row" sap2010:WorkflowViewState.IdRef="Invoke_AppendClaimRow" WorkflowFileName="Coded/AppendClaimRow.cs">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="x:String" x:Key="queuePath">[in_Config["QueueFile"]]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="reference">[Convert.ToString(CurrentRow["Reference"], CultureInfo.InvariantCulture)]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="claimantId">[Convert.ToString(CurrentRow["ClaimantId"], CultureInfo.InvariantCulture)]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="claimType">[Convert.ToString(CurrentRow["ClaimType"], CultureInfo.InvariantCulture)]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="amount">[Convert.ToString(CurrentRow["Amount"], CultureInfo.InvariantCulture)]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="residencyConfirmed">[Convert.ToString(CurrentRow["ResidencyConfirmed"], CultureInfo.InvariantCulture)]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="flags">[Convert.ToString(CurrentRow["Flags"], CultureInfo.InvariantCulture)]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="evidenceFileName">[Convert.ToString(CurrentRow["EvidenceFileName"], CultureInfo.InvariantCulture)]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="evidenceContentType">[Convert.ToString(CurrentRow["EvidenceContentType"], CultureInfo.InvariantCulture)]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="displayName">[Convert.ToString(CurrentRow["DisplayName"], CultureInfo.InvariantCulture)]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+        </ActivityAction>
+      </ui:ForEachRow.Body>
+    </ui:ForEachRow>
+    <ui:LogMessage DisplayName="Log dispatch complete" Level="Info" Message="[&quot;Dispatch finished. Rows read: &quot; + claimsTable.Rows.Count.ToString()]" sap2010:WorkflowViewState.IdRef="LogMessage_DispatchDone" />
+  </Sequence>
+</Activity>

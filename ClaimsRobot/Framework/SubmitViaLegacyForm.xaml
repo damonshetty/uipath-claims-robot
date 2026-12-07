@@ -1,0 +1,138 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="SubmitViaLegacyForm"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:uix="http://schemas.uipath.com/workflow/activities/uix"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_FormUrl" Type="InArgument(x:String)" />
+    <x:Property Name="in_Reference" Type="InArgument(x:String)" />
+    <x:Property Name="in_DisplayName" Type="InArgument(x:String)" />
+    <x:Property Name="in_ClaimantId" Type="InArgument(x:String)" />
+    <x:Property Name="in_ClaimType" Type="InArgument(x:String)" />
+    <x:Property Name="in_Amount" Type="InArgument(x:String)" />
+    <x:Property Name="in_ResidencyConfirmed" Type="InArgument(x:Boolean)" />
+    <x:Property Name="in_Flags" Type="InArgument(x:String)" />
+    <x:Property Name="in_EvidenceFileName" Type="InArgument(x:String)" />
+    <x:Property Name="out_LegacyReference" Type="OutArgument(x:String)" />
+    <x:Property Name="out_LegacyStatus" Type="OutArgument(x:String)" />
+  </x:Members>
+  <sap2010:ExpressionActivityEditor.ExpressionActivityEditor>C#</sap2010:ExpressionActivityEditor.ExpressionActivityEditor>
+  <sap2010:WorkflowViewState.IdRef>SubmitViaLegacyForm_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.UIAutomationNext.Enums</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationNext.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Submit via legacy form" sap2010:WorkflowViewState.IdRef="Sequence_LegacyForm">
+    <ui:LogMessage DisplayName="Log form" Level="Info" Message="[&quot;Opening the legacy claims form for &quot; + in_Reference]" sap2010:WorkflowViewState.IdRef="LogMessage_Form" />
+    <uix:NApplicationCard AttachMode="ByInstance" CloseMode="Always" DisplayName="Use Browser: Legacy claims desk" InteractionMode="Simulate" OpenMode="Always" sap2010:WorkflowViewState.IdRef="NApplicationCard_Legacy" ScopeGuid="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Version="V2">
+      <uix:NApplicationCard.Body>
+        <ActivityAction x:TypeArguments="x:Object">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:Object" Name="WSSessionData" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Do" sap2010:WorkflowViewState.IdRef="Sequence_DoForm">
+            <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="None" DisplayName="Type reference" EmptyFieldMode="SingleLine" InteractionMode="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_Reference" ScopeIdentifier="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Text="[in_Reference]" Version="V3">
+              <uix:NTypeInto.Target>
+                <uix:TargetAnchorable ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='reference' tag='INPUT' /&gt;" Guid="a1000001-0000-4000-8000-000000000001" SearchSteps="Selector" Version="V2" WaitForReadyArgument="Interactive" />
+              </uix:NTypeInto.Target>
+            </uix:NTypeInto>
+            <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="None" DisplayName="Type display name" EmptyFieldMode="SingleLine" InteractionMode="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_DisplayName" ScopeIdentifier="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Text="[in_DisplayName]" Version="V3">
+              <uix:NTypeInto.Target>
+                <uix:TargetAnchorable ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='displayName' tag='INPUT' /&gt;" Guid="a1000002-0000-4000-8000-000000000002" SearchSteps="Selector" Version="V2" WaitForReadyArgument="Interactive" />
+              </uix:NTypeInto.Target>
+            </uix:NTypeInto>
+            <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="None" DisplayName="Type claimant id" EmptyFieldMode="SingleLine" InteractionMode="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_Claimant" ScopeIdentifier="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Text="[in_ClaimantId]" Version="V3">
+              <uix:NTypeInto.Target>
+                <uix:TargetAnchorable ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='claimantId' tag='INPUT' /&gt;" Guid="a1000003-0000-4000-8000-000000000003" SearchSteps="Selector" Version="V2" WaitForReadyArgument="Interactive" />
+              </uix:NTypeInto.Target>
+            </uix:NTypeInto>
+            <uix:NSelectItem DisplayName="Select claim type" Item="[in_ClaimType]" sap2010:WorkflowViewState.IdRef="NSelectItem_ClaimType" ScopeIdentifier="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Version="V1">
+              <uix:NSelectItem.Items>
+                <scg:List x:TypeArguments="x:String" Capacity="3">
+                  <x:String>standard</x:String>
+                  <x:String>complex</x:String>
+                  <x:String>appeal</x:String>
+                </scg:List>
+              </uix:NSelectItem.Items>
+              <uix:NSelectItem.Target>
+                <uix:TargetAnchorable ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='claimType' tag='SELECT' /&gt;" Guid="a1000004-0000-4000-8000-000000000004" SearchSteps="Selector" Version="V2" WaitForReadyArgument="Interactive" />
+              </uix:NSelectItem.Target>
+            </uix:NSelectItem>
+            <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="None" DisplayName="Type amount" EmptyFieldMode="SingleLine" InteractionMode="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_Amount" ScopeIdentifier="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Text="[in_Amount]" Version="V3">
+              <uix:NTypeInto.Target>
+                <uix:TargetAnchorable ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='amount' tag='INPUT' /&gt;" Guid="a1000005-0000-4000-8000-000000000005" SearchSteps="Selector" Version="V2" WaitForReadyArgument="Interactive" />
+              </uix:NTypeInto.Target>
+            </uix:NTypeInto>
+            <If Condition="[in_ResidencyConfirmed]" DisplayName="Residency confirmed" sap2010:WorkflowViewState.IdRef="If_Residency">
+              <If.Then>
+                <uix:NClick ClickType="Single" DisplayName="Check residency" InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left" sap2010:WorkflowViewState.IdRef="NClick_Residency" ScopeIdentifier="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Version="V3">
+                  <uix:NClick.Target>
+                    <uix:TargetAnchorable ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='residencyConfirmed' tag='INPUT' /&gt;" Guid="a1000006-0000-4000-8000-000000000006" SearchSteps="Selector" Version="V2" WaitForReadyArgument="Interactive" />
+                  </uix:NClick.Target>
+                </uix:NClick>
+              </If.Then>
+            </If>
+            <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="None" DisplayName="Type flags" EmptyFieldMode="SingleLine" InteractionMode="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_Flags" ScopeIdentifier="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Text="[in_Flags]" Version="V3">
+              <uix:NTypeInto.Target>
+                <uix:TargetAnchorable ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='flags' tag='INPUT' /&gt;" Guid="a1000007-0000-4000-8000-000000000007" SearchSteps="Selector" Version="V2" WaitForReadyArgument="Interactive" />
+              </uix:NTypeInto.Target>
+            </uix:NTypeInto>
+            <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="None" DisplayName="Type evidence file name" EmptyFieldMode="SingleLine" InteractionMode="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_Evidence" ScopeIdentifier="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Text="[in_EvidenceFileName]" Version="V3">
+              <uix:NTypeInto.Target>
+                <uix:TargetAnchorable ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='evidenceFileName' tag='INPUT' /&gt;" Guid="a1000008-0000-4000-8000-000000000008" SearchSteps="Selector" Version="V2" WaitForReadyArgument="Interactive" />
+              </uix:NTypeInto.Target>
+            </uix:NTypeInto>
+            <uix:NClick ClickType="Single" DisplayName="Click Record claim" InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left" sap2010:WorkflowViewState.IdRef="NClick_Submit" ScopeIdentifier="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Version="V3">
+              <uix:NClick.Target>
+                <uix:TargetAnchorable ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='submitClaim' tag='BUTTON' /&gt;" Guid="a1000009-0000-4000-8000-000000000009" SearchSteps="Selector" Version="V2" WaitForReadyArgument="Interactive" />
+              </uix:NClick.Target>
+            </uix:NClick>
+            <Delay Duration="00:00:01" DisplayName="Wait for the form script" sap2010:WorkflowViewState.IdRef="Delay_Form" />
+            <uix:NGetText DisplayName="Read local reference" sap2010:WorkflowViewState.IdRef="NGetText_Reference" ScopeIdentifier="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Version="V1">
+              <uix:NGetText.Target>
+                <uix:TargetAnchorable ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='resultReference' tag='P' /&gt;" Guid="a100000a-0000-4000-8000-00000000000a" SearchSteps="Selector" Version="V2" WaitForReadyArgument="Interactive" />
+              </uix:NGetText.Target>
+              <uix:NGetText.Text>
+                <OutArgument x:TypeArguments="x:String">[out_LegacyReference]</OutArgument>
+              </uix:NGetText.Text>
+            </uix:NGetText>
+            <uix:NGetText DisplayName="Read local status" sap2010:WorkflowViewState.IdRef="NGetText_Status" ScopeIdentifier="c3a1e5b0-7d24-4f6a-9b11-0a6e2f4d8c31" Version="V1">
+              <uix:NGetText.Target>
+                <uix:TargetAnchorable ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='resultStatus' tag='P' /&gt;" Guid="a100000b-0000-4000-8000-00000000000b" SearchSteps="Selector" Version="V2" WaitForReadyArgument="Interactive" />
+              </uix:NGetText.Target>
+              <uix:NGetText.Text>
+                <OutArgument x:TypeArguments="x:String">[out_LegacyStatus]</OutArgument>
+              </uix:NGetText.Text>
+            </uix:NGetText>
+          </Sequence>
+        </ActivityAction>
+      </uix:NApplicationCard.Body>
+      <uix:NApplicationCard.TargetApp>
+        <uix:TargetApp BrowserType="Edge" Selector="&lt;html app='msedge.exe' title='*Legacy claims desk*' /&gt;" Url="[in_FormUrl]" Version="V2" />
+      </uix:NApplicationCard.TargetApp>
+    </uix:NApplicationCard>
+  </Sequence>
+</Activity>

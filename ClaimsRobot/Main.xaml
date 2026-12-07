@@ -1,0 +1,525 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <sap2010:ExpressionActivityEditor.ExpressionActivityEditor>C#</sap2010:ExpressionActivityEditor.ExpressionActivityEditor>
+  <sap2010:WorkflowViewState.IdRef>Main_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Claims intake robot" sap2010:WorkflowViewState.IdRef="Sequence_Main">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="config" />
+      <Variable x:TypeArguments="x:Boolean" Name="resetQueue" />
+      <Variable x:TypeArguments="x:String" Name="projectFolder" />
+      <Variable x:TypeArguments="s:Exception" Name="systemException" />
+      <Variable x:TypeArguments="ui:BusinessRuleException" Name="businessException" />
+      <Variable x:TypeArguments="x:Boolean" Name="transactionFound" />
+      <Variable x:TypeArguments="x:String" Name="reference" />
+      <Variable x:TypeArguments="x:String" Name="claimantId" />
+      <Variable x:TypeArguments="x:String" Name="claimType" />
+      <Variable x:TypeArguments="x:String" Name="amount" />
+      <Variable x:TypeArguments="x:String" Name="residencyText" />
+      <Variable x:TypeArguments="x:String" Name="flags" />
+      <Variable x:TypeArguments="x:String" Name="evidenceFileName" />
+      <Variable x:TypeArguments="x:String" Name="evidenceContentType" />
+      <Variable x:TypeArguments="x:String" Name="displayName" />
+      <Variable x:TypeArguments="x:String" Name="idempotencyKey" />
+      <Variable x:TypeArguments="x:Int32" Name="retryCount" />
+      <Variable x:TypeArguments="x:Int32" Name="transactionNumber" />
+      <Variable x:TypeArguments="x:Int32" Name="consecutiveSystemExceptions" />
+      <Variable x:TypeArguments="x:Boolean" Name="stopProcess" />
+      <Variable x:TypeArguments="x:String" Name="claimId" />
+      <Variable x:TypeArguments="x:String" Name="claimStatus" />
+      <Variable x:TypeArguments="x:String" Name="legacyReference" />
+      <Variable x:TypeArguments="x:String" Name="resultMessage" />
+      <Variable x:TypeArguments="x:String" Name="outcome" />
+      <Variable x:TypeArguments="x:String" Name="statusMessage" />
+    </Sequence.Variables>
+    <ui:LogMessage DisplayName="Log start" Level="Info" Message="[&quot;Claims intake robot starting. This is a learning project, not a DWP system.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_Start" />
+    <Assign DisplayName="Reset the queue on the first initialisation" sap2010:WorkflowViewState.IdRef="Assign_Reset">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Boolean">[resetQueue]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Boolean">[true]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <StateMachine DisplayName="REFramework performer" InitialState="{x:Reference __ReferenceID0}" sap2010:WorkflowViewState.IdRef="StateMachine_Main">
+      <State x:Name="__ReferenceID0" DisplayName="Initialisation" sap2010:WorkflowViewState.IdRef="State_Init">
+        <State.Entry>
+          <TryCatch DisplayName="Initialise" sap2010:WorkflowViewState.IdRef="TryCatch_Init">
+            <TryCatch.Try>
+              <Sequence DisplayName="Load configuration" sap2010:WorkflowViewState.IdRef="Sequence_Init">
+                <Assign DisplayName="Clear system exception" sap2010:WorkflowViewState.IdRef="Assign_ClearInit">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="s:Exception">[systemException]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="s:Exception">[null]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <Assign DisplayName="Project folder" sap2010:WorkflowViewState.IdRef="Assign_Folder">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:String">[projectFolder]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:String">[Environment.CurrentDirectory]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <Assign DisplayName="Create configuration dictionary" sap2010:WorkflowViewState.IdRef="Assign_Config">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[config]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[new Dictionary&lt;string, string&gt;(StringComparer.OrdinalIgnoreCase)]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <ui:InvokeWorkflowFile DisplayName="Read Config.xlsx" sap2010:WorkflowViewState.IdRef="Invoke_ReadConfig" WorkflowFileName="Framework/ReadConfig.xaml">
+                  <ui:InvokeWorkflowFile.Arguments>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_WorkbookPath">[Path.Combine(projectFolder, "Data", "Config.xlsx")]</InArgument>
+                    <InOutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="io_Config">[config]</InOutArgument>
+                  </ui:InvokeWorkflowFile.Arguments>
+                </ui:InvokeWorkflowFile>
+                <ui:InvokeWorkflowFile DisplayName="Check configuration" sap2010:WorkflowViewState.IdRef="Invoke_CheckConfig" WorkflowFileName="Coded/CheckConfig.cs">
+                  <ui:InvokeWorkflowFile.Arguments>
+                    <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="settings">[config]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="projectFolder">[projectFolder]</InArgument>
+                    <InArgument x:TypeArguments="x:Boolean" x:Key="resetQueue">[resetQueue]</InArgument>
+                  </ui:InvokeWorkflowFile.Arguments>
+                </ui:InvokeWorkflowFile>
+                <Assign DisplayName="Keep the queue on the next initialisation" sap2010:WorkflowViewState.IdRef="Assign_ResetFalse">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:Boolean">[resetQueue]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:Boolean">[false]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <ui:LogMessage DisplayName="Log ready" Level="Info" Message="[&quot;Initialisation complete. Mode=&quot; + config[&quot;SubmissionMode&quot;]]" sap2010:WorkflowViewState.IdRef="LogMessage_Ready" />
+              </Sequence>
+            </TryCatch.Try>
+            <TryCatch.Catches>
+              <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_Init">
+                <ActivityAction x:TypeArguments="s:Exception">
+                  <ActivityAction.Argument>
+                    <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                  </ActivityAction.Argument>
+                  <Sequence DisplayName="Remember initialisation failure" sap2010:WorkflowViewState.IdRef="Sequence_InitFail">
+                    <Assign DisplayName="Store system exception" sap2010:WorkflowViewState.IdRef="Assign_InitException">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="s:Exception">[systemException]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="s:Exception">[exception]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                    <ui:LogMessage DisplayName="Log initialisation failure" Level="Error" Message="[&quot;Initialisation failed. &quot; + exception.Message]" sap2010:WorkflowViewState.IdRef="LogMessage_InitFail" />
+                  </Sequence>
+                </ActivityAction>
+              </Catch>
+            </TryCatch.Catches>
+          </TryCatch>
+        </State.Entry>
+        <State.Transitions>
+          <Transition DisplayName="Initialisation failed" sap2010:WorkflowViewState.IdRef="Transition_InitFail">
+            <Transition.Condition>[systemException != null]</Transition.Condition>
+            <Transition.To>
+              <x:Reference>__ReferenceID3</x:Reference>
+            </Transition.To>
+          </Transition>
+          <Transition DisplayName="Ready for transactions" sap2010:WorkflowViewState.IdRef="Transition_InitOk">
+            <Transition.Condition>[systemException == null]</Transition.Condition>
+            <Transition.To>
+              <x:Reference>__ReferenceID1</x:Reference>
+            </Transition.To>
+          </Transition>
+        </State.Transitions>
+      </State>
+      <State x:Name="__ReferenceID1" DisplayName="Get transaction data" sap2010:WorkflowViewState.IdRef="State_Get">
+        <State.Entry>
+          <TryCatch DisplayName="Get next item" sap2010:WorkflowViewState.IdRef="TryCatch_Get">
+            <TryCatch.Try>
+              <Sequence DisplayName="Read the local queue" sap2010:WorkflowViewState.IdRef="Sequence_Get">
+                <Assign DisplayName="Clear system exception" sap2010:WorkflowViewState.IdRef="Assign_ClearGet">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="s:Exception">[systemException]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="s:Exception">[null]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <ui:InvokeWorkflowFile DisplayName="Get transaction data" sap2010:WorkflowViewState.IdRef="Invoke_Get" WorkflowFileName="Framework/GetTransactionData.xaml">
+                  <ui:InvokeWorkflowFile.Arguments>
+                    <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_Config">[config]</InArgument>
+                    <OutArgument x:TypeArguments="x:Boolean" x:Key="out_Found">[transactionFound]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_Reference">[reference]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_ClaimantId">[claimantId]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_ClaimType">[claimType]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_Amount">[amount]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_ResidencyConfirmed">[residencyText]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_Flags">[flags]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_EvidenceFileName">[evidenceFileName]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_EvidenceContentType">[evidenceContentType]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_DisplayName">[displayName]</OutArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_IdempotencyKey">[idempotencyKey]</OutArgument>
+                    <OutArgument x:TypeArguments="x:Int32" x:Key="out_RetryCount">[retryCount]</OutArgument>
+                  </ui:InvokeWorkflowFile.Arguments>
+                </ui:InvokeWorkflowFile>
+                <If Condition="[transactionFound &amp;&amp; retryCount == 0]" DisplayName="New transaction" sap2010:WorkflowViewState.IdRef="If_NewTransaction">
+                  <If.Then>
+                    <Assign DisplayName="Increment transaction number" sap2010:WorkflowViewState.IdRef="Assign_TransactionNumber">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="x:Int32">[transactionNumber]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="x:Int32">[transactionNumber + 1]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                  </If.Then>
+                </If>
+                <ui:LogMessage DisplayName="Log transaction lookup" Level="Info" Message="[transactionFound ? &quot;Transaction &quot; + transactionNumber.ToString() + &quot; reference &quot; + reference + &quot; retry &quot; + retryCount.ToString() : &quot;No further transactions.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_Lookup" />
+              </Sequence>
+            </TryCatch.Try>
+            <TryCatch.Catches>
+              <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_Get">
+                <ActivityAction x:TypeArguments="s:Exception">
+                  <ActivityAction.Argument>
+                    <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                  </ActivityAction.Argument>
+                  <Assign DisplayName="Store get-data failure" sap2010:WorkflowViewState.IdRef="Assign_GetException">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="s:Exception">[systemException]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="s:Exception">[exception]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </ActivityAction>
+              </Catch>
+            </TryCatch.Catches>
+          </TryCatch>
+        </State.Entry>
+        <State.Transitions>
+          <Transition DisplayName="Could not read the queue" sap2010:WorkflowViewState.IdRef="Transition_GetFail">
+            <Transition.Condition>[systemException != null]</Transition.Condition>
+            <Transition.To>
+              <x:Reference>__ReferenceID3</x:Reference>
+            </Transition.To>
+          </Transition>
+          <Transition DisplayName="No data" sap2010:WorkflowViewState.IdRef="Transition_NoData">
+            <Transition.Condition>[systemException == null &amp;&amp; !transactionFound]</Transition.Condition>
+            <Transition.To>
+              <x:Reference>__ReferenceID3</x:Reference>
+            </Transition.To>
+          </Transition>
+          <Transition DisplayName="Item found" sap2010:WorkflowViewState.IdRef="Transition_Found">
+            <Transition.Condition>[systemException == null &amp;&amp; transactionFound]</Transition.Condition>
+            <Transition.To>
+              <x:Reference>__ReferenceID2</x:Reference>
+            </Transition.To>
+          </Transition>
+        </State.Transitions>
+      </State>
+      <State x:Name="__ReferenceID2" DisplayName="Process transaction" sap2010:WorkflowViewState.IdRef="State_Process">
+        <State.Entry>
+          <TryCatch DisplayName="Process and set status" sap2010:WorkflowViewState.IdRef="TryCatch_Process">
+            <TryCatch.Try>
+              <TryCatch DisplayName="Process" sap2010:WorkflowViewState.IdRef="TryCatch_ProcessInner">
+                <TryCatch.Try>
+                  <Sequence DisplayName="Clear previous outcome" sap2010:WorkflowViewState.IdRef="Sequence_ClearOutcome">
+                    <Assign DisplayName="Clear business exception" sap2010:WorkflowViewState.IdRef="Assign_ClearBusiness">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="ui:BusinessRuleException">[businessException]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="ui:BusinessRuleException">[null]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Clear system exception" sap2010:WorkflowViewState.IdRef="Assign_ClearSystem">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="s:Exception">[systemException]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="s:Exception">[null]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Clear stop flag" sap2010:WorkflowViewState.IdRef="Assign_ClearStop">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="x:Boolean">[stopProcess]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="x:Boolean">[false]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Clear claim id" sap2010:WorkflowViewState.IdRef="Assign_ClearClaimId">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="x:String">[claimId]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="x:String">[""]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Clear claim status" sap2010:WorkflowViewState.IdRef="Assign_ClearClaimStatus">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="x:String">[claimStatus]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="x:String">[""]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Clear legacy reference" sap2010:WorkflowViewState.IdRef="Assign_ClearLegacy">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="x:String">[legacyReference]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="x:String">[""]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Clear result message" sap2010:WorkflowViewState.IdRef="Assign_ClearMessage">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="x:String">[resultMessage]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="x:String">[""]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                    <ui:InvokeWorkflowFile DisplayName="Process" sap2010:WorkflowViewState.IdRef="Invoke_Process" WorkflowFileName="Framework/Process.xaml">
+                      <ui:InvokeWorkflowFile.Arguments>
+                        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_Config">[config]</InArgument>
+                        <InArgument x:TypeArguments="x:String" x:Key="in_Reference">[reference]</InArgument>
+                        <InArgument x:TypeArguments="x:String" x:Key="in_ClaimantId">[claimantId]</InArgument>
+                        <InArgument x:TypeArguments="x:String" x:Key="in_ClaimType">[claimType]</InArgument>
+                        <InArgument x:TypeArguments="x:String" x:Key="in_Amount">[amount]</InArgument>
+                        <InArgument x:TypeArguments="x:String" x:Key="in_ResidencyConfirmed">[residencyText]</InArgument>
+                        <InArgument x:TypeArguments="x:String" x:Key="in_Flags">[flags]</InArgument>
+                        <InArgument x:TypeArguments="x:String" x:Key="in_EvidenceFileName">[evidenceFileName]</InArgument>
+                        <InArgument x:TypeArguments="x:String" x:Key="in_EvidenceContentType">[evidenceContentType]</InArgument>
+                        <InArgument x:TypeArguments="x:String" x:Key="in_DisplayName">[displayName]</InArgument>
+                        <OutArgument x:TypeArguments="x:String" x:Key="out_ClaimId">[claimId]</OutArgument>
+                        <OutArgument x:TypeArguments="x:String" x:Key="out_ClaimStatus">[claimStatus]</OutArgument>
+                        <OutArgument x:TypeArguments="x:String" x:Key="out_LegacyReference">[legacyReference]</OutArgument>
+                        <OutArgument x:TypeArguments="x:String" x:Key="out_Message">[resultMessage]</OutArgument>
+                      </ui:InvokeWorkflowFile.Arguments>
+                    </ui:InvokeWorkflowFile>
+                  </Sequence>
+                </TryCatch.Try>
+                <TryCatch.Catches>
+                  <Catch x:TypeArguments="ui:BusinessRuleException" sap2010:WorkflowViewState.IdRef="Catch_Business">
+                    <ActivityAction x:TypeArguments="ui:BusinessRuleException">
+                      <ActivityAction.Argument>
+                        <DelegateInArgument x:TypeArguments="ui:BusinessRuleException" Name="exception" />
+                      </ActivityAction.Argument>
+                      <Assign DisplayName="Store business exception" sap2010:WorkflowViewState.IdRef="Assign_Business">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="ui:BusinessRuleException">[businessException]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="ui:BusinessRuleException">[exception]</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                    </ActivityAction>
+                  </Catch>
+                  <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_System">
+                    <ActivityAction x:TypeArguments="s:Exception">
+                      <ActivityAction.Argument>
+                        <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                      </ActivityAction.Argument>
+                      <Assign DisplayName="Store system exception" sap2010:WorkflowViewState.IdRef="Assign_System">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="s:Exception">[systemException]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="s:Exception">[exception]</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                    </ActivityAction>
+                  </Catch>
+                </TryCatch.Catches>
+              </TryCatch>
+            </TryCatch.Try>
+            <TryCatch.Finally>
+              <Sequence DisplayName="Set transaction status" sap2010:WorkflowViewState.IdRef="Sequence_Finally">
+                <If Condition="[businessException != null]" DisplayName="Business exception" sap2010:WorkflowViewState.IdRef="If_BusinessStatus">
+                  <If.Then>
+                    <Sequence DisplayName="Business" sap2010:WorkflowViewState.IdRef="Sequence_BusinessStatus">
+                      <Assign DisplayName="Outcome business" sap2010:WorkflowViewState.IdRef="Assign_OutcomeBusiness">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:String">[outcome]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:String">["Business"]</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                      <Assign DisplayName="Business message" sap2010:WorkflowViewState.IdRef="Assign_BusinessMessage">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:String">[statusMessage]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:String">[businessException.Message]</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                      <Assign DisplayName="Reset consecutive system exceptions" sap2010:WorkflowViewState.IdRef="Assign_ResetConsecutiveBusiness">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:Int32">[consecutiveSystemExceptions]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:Int32">[0]</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                    </Sequence>
+                  </If.Then>
+                  <If.Else>
+                    <If Condition="[systemException != null]" DisplayName="System exception" sap2010:WorkflowViewState.IdRef="If_SystemStatus">
+                      <If.Then>
+                        <Sequence DisplayName="System" sap2010:WorkflowViewState.IdRef="Sequence_SystemStatus">
+                          <Assign DisplayName="Outcome system" sap2010:WorkflowViewState.IdRef="Assign_OutcomeSystem">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:String">[outcome]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:String">["System"]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="System message" sap2010:WorkflowViewState.IdRef="Assign_SystemMessage">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:String">[statusMessage]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:String">[systemException.Message]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Count consecutive system exceptions" sap2010:WorkflowViewState.IdRef="Assign_Consecutive">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:Int32">[consecutiveSystemExceptions]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:Int32">[consecutiveSystemExceptions + 1]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <If Condition="[consecutiveSystemExceptions &gt;= int.Parse(config[&quot;MaxConsecutiveSystemExceptions&quot;], CultureInfo.InvariantCulture)]" DisplayName="Too many system exceptions" sap2010:WorkflowViewState.IdRef="If_Stop">
+                            <If.Then>
+                              <Assign DisplayName="Stop the run" sap2010:WorkflowViewState.IdRef="Assign_Stop">
+                                <Assign.To>
+                                  <OutArgument x:TypeArguments="x:Boolean">[stopProcess]</OutArgument>
+                                </Assign.To>
+                                <Assign.Value>
+                                  <InArgument x:TypeArguments="x:Boolean">[true]</InArgument>
+                                </Assign.Value>
+                              </Assign>
+                            </If.Then>
+                          </If>
+                        </Sequence>
+                      </If.Then>
+                      <If.Else>
+                        <Sequence DisplayName="Success" sap2010:WorkflowViewState.IdRef="Sequence_SuccessStatus">
+                          <Assign DisplayName="Outcome success" sap2010:WorkflowViewState.IdRef="Assign_OutcomeSuccess">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:String">[outcome]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:String">["Success"]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Success message" sap2010:WorkflowViewState.IdRef="Assign_SuccessMessage">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:String">[statusMessage]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:String">[resultMessage]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Reset consecutive system exceptions" sap2010:WorkflowViewState.IdRef="Assign_ResetConsecutiveSuccess">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:Int32">[consecutiveSystemExceptions]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:Int32">[0]</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                        </Sequence>
+                      </If.Else>
+                    </If>
+                  </If.Else>
+                </If>
+                <ui:InvokeWorkflowFile DisplayName="Set transaction status" sap2010:WorkflowViewState.IdRef="Invoke_SetStatus" WorkflowFileName="Framework/SetTransactionStatus.xaml">
+                  <ui:InvokeWorkflowFile.Arguments>
+                    <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_Config">[config]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_Reference">[reference]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_Outcome">[outcome]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_Message">[statusMessage]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_ClaimId">[claimId]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_ClaimStatus">[claimStatus]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_LegacyReference">[legacyReference]</InArgument>
+                  </ui:InvokeWorkflowFile.Arguments>
+                </ui:InvokeWorkflowFile>
+              </Sequence>
+            </TryCatch.Finally>
+          </TryCatch>
+        </State.Entry>
+        <State.Transitions>
+          <Transition DisplayName="Success" sap2010:WorkflowViewState.IdRef="Transition_Success">
+            <Transition.Condition>[businessException == null &amp;&amp; systemException == null]</Transition.Condition>
+            <Transition.To>
+              <x:Reference>__ReferenceID1</x:Reference>
+            </Transition.To>
+          </Transition>
+          <Transition DisplayName="Business exception" sap2010:WorkflowViewState.IdRef="Transition_Business">
+            <Transition.Condition>[businessException != null]</Transition.Condition>
+            <Transition.To>
+              <x:Reference>__ReferenceID1</x:Reference>
+            </Transition.To>
+          </Transition>
+          <Transition DisplayName="System exception, stop" sap2010:WorkflowViewState.IdRef="Transition_Stop">
+            <Transition.Condition>[systemException != null &amp;&amp; stopProcess]</Transition.Condition>
+            <Transition.To>
+              <x:Reference>__ReferenceID3</x:Reference>
+            </Transition.To>
+          </Transition>
+          <Transition DisplayName="System exception, reinitialise" sap2010:WorkflowViewState.IdRef="Transition_Retry">
+            <Transition.Condition>[systemException != null &amp;&amp; !stopProcess]</Transition.Condition>
+            <Transition.To>
+              <x:Reference>__ReferenceID0</x:Reference>
+            </Transition.To>
+          </Transition>
+        </State.Transitions>
+      </State>
+      <State x:Name="__ReferenceID3" DisplayName="End process" IsFinal="True" sap2010:WorkflowViewState.IdRef="State_End">
+        <State.Entry>
+          <ui:InvokeWorkflowFile DisplayName="End process" sap2010:WorkflowViewState.IdRef="Invoke_End" WorkflowFileName="Framework/EndProcess.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_Config">[config]</InArgument>
+              <InArgument x:TypeArguments="s:Exception" x:Key="in_SystemException">[systemException]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+        </State.Entry>
+      </State>
+    </StateMachine>
+  </Sequence>
+</Activity>

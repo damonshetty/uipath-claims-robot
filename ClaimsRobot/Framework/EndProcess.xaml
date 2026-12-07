@@ -1,0 +1,70 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="EndProcess"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:sdata="clr-namespace:System.Data;assembly=System.Data.Common"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:String))" />
+    <x:Property Name="in_SystemException" Type="InArgument(s:Exception)" />
+  </x:Members>
+  <sap2010:ExpressionActivityEditor.ExpressionActivityEditor>C#</sap2010:ExpressionActivityEditor.ExpressionActivityEditor>
+  <sap2010:WorkflowViewState.IdRef>EndProcess_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="End process" sap2010:WorkflowViewState.IdRef="Sequence_End">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="sdata:DataTable" Name="results" />
+    </Sequence.Variables>
+    <If Condition="[in_SystemException != null]" DisplayName="Initialisation or get-data failure" sap2010:WorkflowViewState.IdRef="If_EndException">
+      <If.Then>
+        <ui:LogMessage DisplayName="Log stopping exception" Level="Error" Message="[&quot;The run is stopping because of a system exception. &quot; + in_SystemException.Message]" sap2010:WorkflowViewState.IdRef="LogMessage_EndException" />
+      </If.Then>
+    </If>
+    <If Condition="[in_Config != null &amp;&amp; in_Config.ContainsKey(&quot;QueueFile&quot;) &amp;&amp; File.Exists(in_Config[&quot;QueueFile&quot;])]" DisplayName="Queue file exists" sap2010:WorkflowViewState.IdRef="If_QueueExists">
+      <If.Then>
+        <Sequence DisplayName="Write results" sap2010:WorkflowViewState.IdRef="Sequence_WriteResults">
+          <ui:InvokeWorkflowFile DisplayName="Build results table" sap2010:WorkflowViewState.IdRef="Invoke_BuildResults" WorkflowFileName="Coded/BuildResultsTable.cs">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="x:String" x:Key="queuePath">[in_Config["QueueFile"]]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="outputFile">[in_Config["OutputFile"]]</InArgument>
+              <OutArgument x:TypeArguments="sdata:DataTable" x:Key="Output">[results]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <ui:WriteRange AddHeaders="True" DataTable="[results]" DisplayName="Write Range Workbook Results" sap2010:WorkflowViewState.IdRef="WriteRange_Results" SheetName="[in_Config[&quot;OutputSheet&quot;]]" StartingCell="A1" WorkbookPath="[in_Config[&quot;OutputFile&quot;]]" />
+          <ui:LogMessage DisplayName="Log results path" Level="Info" Message="[&quot;Results written to &quot; + in_Config[&quot;OutputFile&quot;]]" sap2010:WorkflowViewState.IdRef="LogMessage_Results" />
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <ui:LogMessage DisplayName="Log no queue" Level="Info" Message="[&quot;No local queue file was available, so no results workbook was written.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_NoQueue" />
+      </If.Else>
+    </If>
+    <ui:LogMessage DisplayName="Log end" Level="Info" Message="[&quot;Claims intake robot finished.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_Finished" />
+  </Sequence>
+</Activity>

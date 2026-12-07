@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legacy claims desk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="banner">
+    <p class="eyebrow">Training desk only</p>
+    <h1>Legacy claims desk</h1>
+    <p>Invented data. This page is not a DWP service. It exists so a UiPath robot has a screen to type into.</p>
+  </header>
+  <main>
+    <form id="claimForm" autocomplete="off">
+      <fieldset>
+        <legend>Claim</legend>
+        <div class="field">
+          <label for="reference">Source reference</label>
+          <input id="reference" name="reference" type="text" maxlength="64">
+        </div>
+        <div class="field">
+          <label for="displayName">Display name</label>
+          <input id="displayName" name="displayName" type="text" maxlength="80">
+          <p class="hint">Shown on this screen only. The pipeline API has no name field.</p>
+        </div>
+        <div class="field">
+          <label for="claimantId">Claimant reference</label>
+          <input id="claimantId" name="claimantId" type="text" maxlength="64" required>
+        </div>
+        <div class="field">
+          <label for="claimType">Claim type</label>
+          <select id="claimType" name="claimType" required>
+            <option value="">Choose</option>
+            <option value="standard">standard</option>
+            <option value="complex">complex</option>
+            <option value="appeal">appeal</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="amount">Amount (GBP)</label>
+          <input id="amount" name="amount" type="text" inputmode="decimal" required>
+        </div>
+        <div class="check">
+          <input id="residencyConfirmed" name="residencyConfirmed" type="checkbox">
+          <label for="residencyConfirmed">Residency confirmed</label>
+        </div>
+        <div class="field">
+          <label for="flags">Flags</label>
+          <input id="flags" name="flags" type="text" placeholder="vulnerable, safeguarding">
+        </div>
+        <div class="field">
+          <label for="evidenceFileName">Evidence file name</label>
+          <input id="evidenceFileName" name="evidenceFileName" type="text" required>
+          <p class="hint">A path box, as on many old desks. The file itself is not uploaded from this page.</p>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button id="submitClaim" type="submit">Record claim</button>
+        <button id="resetForm" type="reset">Clear</button>
+      </div>
+      <p id="formError" class="error" role="alert"></p>
+    </form>
+    <section id="resultPanel" class="result" aria-live="polite">
+      <h2>Desk result</h2>
+      <p><span>Local reference</span> <strong id="resultReference">Waiting</strong></p>
+      <p><span>Status</span> <strong id="resultStatus">Waiting</strong></p>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById("claimForm");
+    const error = document.getElementById("formError");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      error.textContent = "";
+      const reference = document.getElementById("reference").value.trim();
+      const claimantId = document.getElementById("claimantId").value.trim();
+      const claimType = document.getElementById("claimType").value;
+      const amount = document.getElementById("amount").value.trim();
+      const evidence = document.getElementById("evidenceFileName").value.trim();
+      if (!claimantId || !claimType || !amount || !evidence) {
+        error.textContent = "Claimant reference, claim type, amount, and evidence file name are required.";
+        return;
+      }
+      const localReference = "LEG-" + (reference || "UNREF");
+      document.getElementById("resultReference").textContent = localReference;
+      document.getElementById("resultStatus").textContent = "recorded";
+    });
+
+    form.addEventListener("reset", function () {
+      window.setTimeout(function () {
+        error.textContent = "";
+        document.getElementById("resultReference").textContent = "Waiting";
+        document.getElementById("resultStatus").textContent = "Waiting";
+      }, 0);
+    });
+  </script>
+</body>
+</html>

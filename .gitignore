@@ -1,0 +1,18 @@
+bin/
+obj/
+.vs/
+TestResults/
+
+# UiPath local designer state. Studio recreates these.
+ClaimsRobot/.local/
+ClaimsRobot/.objects/
+ClaimsRobot/.tmh/
+ClaimsRobot/.settings/
+ClaimsRobot/.nuget/
+
+# Produced by a run. The sample input stays in git.
+ClaimsRobot/Data/Output/*
+!ClaimsRobot/Data/Output/.gitkeep
+ClaimsRobot/Data/Queue/*
+!ClaimsRobot/Data/Queue/.gitkeep
+*.nupkg

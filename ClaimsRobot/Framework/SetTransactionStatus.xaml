@@ -1,0 +1,54 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="SetTransactionStatus"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:String))" />
+    <x:Property Name="in_Reference" Type="InArgument(x:String)" />
+    <x:Property Name="in_Outcome" Type="InArgument(x:String)" />
+    <x:Property Name="in_Message" Type="InArgument(x:String)" />
+    <x:Property Name="in_ClaimId" Type="InArgument(x:String)" />
+    <x:Property Name="in_ClaimStatus" Type="InArgument(x:String)" />
+    <x:Property Name="in_LegacyReference" Type="InArgument(x:String)" />
+  </x:Members>
+  <sap2010:ExpressionActivityEditor.ExpressionActivityEditor>C#</sap2010:ExpressionActivityEditor.ExpressionActivityEditor>
+  <sap2010:WorkflowViewState.IdRef>SetTransactionStatus_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Set transaction status" sap2010:WorkflowViewState.IdRef="Sequence_SetStatus">
+    <ui:LogMessage DisplayName="Log outcome" Level="Info" Message="[&quot;Transaction &quot; + in_Reference + &quot; outcome &quot; + in_Outcome + &quot;. &quot; + in_Message]" sap2010:WorkflowViewState.IdRef="LogMessage_Outcome" />
+    <ui:InvokeWorkflowFile DisplayName="Update local queue" sap2010:WorkflowViewState.IdRef="Invoke_SetQueueStatus" WorkflowFileName="Coded/SetQueueStatus.cs">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="queuePath">[in_Config["QueueFile"]]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="reference">[in_Reference]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="outcome">[in_Outcome]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="message">[in_Message]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="claimId">[in_ClaimId]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="claimStatus">[in_ClaimStatus]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="legacyReference">[in_LegacyReference]</InArgument>
+        <InArgument x:TypeArguments="x:Int32" x:Key="maxRetryNumber">[int.Parse(in_Config["MaxRetryNumber"], CultureInfo.InvariantCulture)]</InArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+  </Sequence>
+</Activity>

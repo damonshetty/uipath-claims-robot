@@ -1,0 +1,188 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Process"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:String))" />
+    <x:Property Name="in_Reference" Type="InArgument(x:String)" />
+    <x:Property Name="in_ClaimantId" Type="InArgument(x:String)" />
+    <x:Property Name="in_ClaimType" Type="InArgument(x:String)" />
+    <x:Property Name="in_Amount" Type="InArgument(x:String)" />
+    <x:Property Name="in_ResidencyConfirmed" Type="InArgument(x:String)" />
+    <x:Property Name="in_Flags" Type="InArgument(x:String)" />
+    <x:Property Name="in_EvidenceFileName" Type="InArgument(x:String)" />
+    <x:Property Name="in_EvidenceContentType" Type="InArgument(x:String)" />
+    <x:Property Name="in_DisplayName" Type="InArgument(x:String)" />
+    <x:Property Name="out_ClaimId" Type="OutArgument(x:String)" />
+    <x:Property Name="out_ClaimStatus" Type="OutArgument(x:String)" />
+    <x:Property Name="out_LegacyReference" Type="OutArgument(x:String)" />
+    <x:Property Name="out_Message" Type="OutArgument(x:String)" />
+  </x:Members>
+  <sap2010:ExpressionActivityEditor.ExpressionActivityEditor>C#</sap2010:ExpressionActivityEditor.ExpressionActivityEditor>
+  <sap2010:WorkflowViewState.IdRef>Process_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Process transaction" sap2010:WorkflowViewState.IdRef="Sequence_Process">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="errors" />
+      <Variable x:TypeArguments="x:Boolean" Name="environmentFailure" />
+      <Variable x:TypeArguments="x:String" Name="payloadJson" />
+      <Variable x:TypeArguments="x:String" Name="idempotencyKey" />
+      <Variable x:TypeArguments="x:Boolean" Name="residencyConfirmed" />
+      <Variable x:TypeArguments="x:Boolean" Name="useForm" />
+      <Variable x:TypeArguments="x:Boolean" Name="useApi" />
+      <Variable x:TypeArguments="x:String" Name="legacyStatus" />
+      <Variable x:TypeArguments="x:String" Name="apiKind" />
+      <Variable x:TypeArguments="x:String" Name="apiMessage" />
+      <Variable x:TypeArguments="x:String" Name="apiStatus" />
+    </Sequence.Variables>
+    <ui:LogMessage DisplayName="Log transaction" Level="Info" Message="[&quot;Processing &quot; + in_Reference + &quot; for claimant &quot; + in_ClaimantId + &quot;.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_Process" />
+    <ui:InvokeWorkflowFile DisplayName="Validate claim" sap2010:WorkflowViewState.IdRef="Invoke_Validate" WorkflowFileName="Coded/ValidateClaim.cs">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="reference">[in_Reference]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="claimantId">[in_ClaimantId]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="claimType">[in_ClaimType]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="amount">[in_Amount]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="residencyConfirmed">[in_ResidencyConfirmed]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="flags">[in_Flags]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="evidenceFileName">[in_EvidenceFileName]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="evidenceContentType">[in_EvidenceContentType]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="evidenceDirectory">[in_Config["EvidenceDirectory"]]</InArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="Errors">[errors]</OutArgument>
+        <OutArgument x:TypeArguments="x:Boolean" x:Key="EnvironmentFailure">[environmentFailure]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="PayloadJson">[payloadJson]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="IdempotencyKey">[idempotencyKey]</OutArgument>
+        <OutArgument x:TypeArguments="x:Boolean" x:Key="ResidencyConfirmed">[residencyConfirmed]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <If Condition="[environmentFailure]" DisplayName="Environment problem" sap2010:WorkflowViewState.IdRef="If_Environment">
+      <If.Then>
+        <Throw DisplayName="Throw system exception" Exception="[new Exception(errors)]" sap2010:WorkflowViewState.IdRef="Throw_Environment" />
+      </If.Then>
+    </If>
+    <If Condition="[!string.IsNullOrEmpty(errors)]" DisplayName="Business validation failed" sap2010:WorkflowViewState.IdRef="If_Business">
+      <If.Then>
+        <Throw DisplayName="Throw business exception" Exception="[new BusinessRuleException(errors)]" sap2010:WorkflowViewState.IdRef="Throw_Business" />
+      </If.Then>
+    </If>
+    <Assign DisplayName="Use the legacy form" sap2010:WorkflowViewState.IdRef="Assign_UseForm">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Boolean">[useForm]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Boolean">[string.Equals(in_Config["SubmissionMode"], "LegacyForm", StringComparison.OrdinalIgnoreCase) || string.Equals(in_Config["SubmissionMode"], "Both", StringComparison.OrdinalIgnoreCase)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Use the API" sap2010:WorkflowViewState.IdRef="Assign_UseApi">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Boolean">[useApi]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Boolean">[string.Equals(in_Config["SubmissionMode"], "Api", StringComparison.OrdinalIgnoreCase) || string.Equals(in_Config["SubmissionMode"], "Both", StringComparison.OrdinalIgnoreCase)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[useForm]" DisplayName="Submit on the legacy form" sap2010:WorkflowViewState.IdRef="If_Form">
+      <If.Then>
+        <Sequence DisplayName="Legacy form" sap2010:WorkflowViewState.IdRef="Sequence_Form">
+          <ui:InvokeWorkflowFile DisplayName="Submit via legacy form" sap2010:WorkflowViewState.IdRef="Invoke_Form" WorkflowFileName="Framework/SubmitViaLegacyForm.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="x:String" x:Key="in_FormUrl">[in_Config["LegacyFormUrl"]]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Reference">[in_Reference]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_DisplayName">[in_DisplayName]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_ClaimantId">[in_ClaimantId]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_ClaimType">[in_ClaimType]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Amount">[in_Amount]</InArgument>
+              <InArgument x:TypeArguments="x:Boolean" x:Key="in_ResidencyConfirmed">[residencyConfirmed]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_Flags">[in_Flags]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_EvidenceFileName">[in_EvidenceFileName]</InArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_LegacyReference">[out_LegacyReference]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_LegacyStatus">[legacyStatus]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <If Condition="[out_LegacyReference == null || !out_LegacyReference.StartsWith(&quot;LEG-&quot;)]" DisplayName="Form did not confirm" sap2010:WorkflowViewState.IdRef="If_FormConfirmed">
+            <If.Then>
+              <Throw DisplayName="Throw form failure" Exception="[new Exception(&quot;The legacy form did not show a local reference. Check the Edge window title and the selectors in SubmitViaLegacyForm.xaml.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_Form" />
+            </If.Then>
+          </If>
+          <ui:InvokeWorkflowFile DisplayName="Remember legacy reference" sap2010:WorkflowViewState.IdRef="Invoke_RememberLegacy" WorkflowFileName="Coded/RememberLegacyResult.cs">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="x:String" x:Key="queuePath">[in_Config["QueueFile"]]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="reference">[in_Reference]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="legacyReference">[out_LegacyReference]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="legacyStatus">[legacyStatus]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[useApi]" DisplayName="Submit to the pipeline" sap2010:WorkflowViewState.IdRef="If_Api">
+      <If.Then>
+        <Sequence DisplayName="Claims API" sap2010:WorkflowViewState.IdRef="Sequence_Api">
+          <ui:InvokeWorkflowFile DisplayName="POST and GET the claim" sap2010:WorkflowViewState.IdRef="Invoke_Api" WorkflowFileName="Coded/SubmitClaimToApi.cs">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="x:String" x:Key="apiBaseUrl">[in_Config["ApiBaseUrl"]]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="payloadJson">[payloadJson]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="idempotencyKey">[idempotencyKey]</InArgument>
+              <InArgument x:TypeArguments="x:Int32" x:Key="pollAttempts">[int.Parse(in_Config["StatusPollAttempts"], CultureInfo.InvariantCulture)]</InArgument>
+              <InArgument x:TypeArguments="x:Int32" x:Key="pollIntervalSeconds">[int.Parse(in_Config["StatusPollIntervalSeconds"], CultureInfo.InvariantCulture)]</InArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="Kind">[apiKind]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="ClaimId">[out_ClaimId]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="Status">[apiStatus]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="Message">[apiMessage]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <If Condition="[apiKind == &quot;BusinessRejection&quot;]" DisplayName="API business rejection" sap2010:WorkflowViewState.IdRef="If_ApiBusiness">
+            <If.Then>
+              <Throw DisplayName="Throw API business exception" Exception="[new BusinessRuleException(apiMessage)]" sap2010:WorkflowViewState.IdRef="Throw_ApiBusiness" />
+            </If.Then>
+          </If>
+          <If Condition="[apiKind != &quot;Accepted&quot;]" DisplayName="API system failure" sap2010:WorkflowViewState.IdRef="If_ApiSystem">
+            <If.Then>
+              <Throw DisplayName="Throw API system exception" Exception="[new Exception(apiMessage)]" sap2010:WorkflowViewState.IdRef="Throw_ApiSystem" />
+            </If.Then>
+          </If>
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Claim status" sap2010:WorkflowViewState.IdRef="Assign_Status">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_ClaimStatus]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[useApi ? apiStatus : legacyStatus]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Result message" sap2010:WorkflowViewState.IdRef="Assign_Message">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_Message]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[useForm &amp;&amp; useApi ? "Legacy " + out_LegacyReference + ". " + apiMessage : useForm ? "Recorded on the legacy form as " + out_LegacyReference + "." : apiMessage]</InArgument>
+      </Assign.Value>
+    </Assign>
+  </Sequence>
+</Activity>
