@@ -1,0 +1,94 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="ReadConfig"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:sdata="clr-namespace:System.Data;assembly=System.Data.Common"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_WorkbookPath" Type="InArgument(x:String)" />
+    <x:Property Name="io_Config" Type="InOutArgument(scg:Dictionary(x:String, x:String))" />
+  </x:Members>
+  <sap2010:ExpressionActivityEditor.ExpressionActivityEditor>C#</sap2010:ExpressionActivityEditor.ExpressionActivityEditor>
+  <sap2010:WorkflowViewState.IdRef>ReadConfig_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Read configuration workbook" sap2010:WorkflowViewState.IdRef="Sequence_ReadConfig">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="sdata:DataTable" Name="settingsTable" />
+      <Variable x:TypeArguments="sdata:DataTable" Name="constantsTable" />
+      <Variable x:TypeArguments="sdata:DataTable" Name="assetsTable" />
+    </Sequence.Variables>
+    <ui:LogMessage DisplayName="Log start" Level="Info" Message="[&quot;Reading configuration from &quot; + in_WorkbookPath]" sap2010:WorkflowViewState.IdRef="LogMessage_ReadConfigStart" />
+    <ui:ReadRange AddHeaders="True" DataTable="[settingsTable]" DisplayName="Read Range Workbook Settings" Range="{x:Null}" SheetName="Settings" WorkbookPath="[in_WorkbookPath]" sap2010:WorkflowViewState.IdRef="ReadRange_Settings" />
+    <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[settingsTable]" DisplayName="For each setting" sap2010:WorkflowViewState.IdRef="ForEachRow_Settings">
+      <ui:ForEachRow.Body>
+        <ActivityAction x:TypeArguments="sdata:DataRow">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="sdata:DataRow" Name="CurrentRow" />
+          </ActivityAction.Argument>
+          <ui:InvokeWorkflowFile DisplayName="Remember setting" sap2010:WorkflowViewState.IdRef="Invoke_RememberSetting" WorkflowFileName="Coded/RememberSetting.cs">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="settings">[io_Config]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="name">[Convert.ToString(CurrentRow["Name"], CultureInfo.InvariantCulture)]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="value">[Convert.ToString(CurrentRow["Value"], CultureInfo.InvariantCulture)]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+        </ActivityAction>
+      </ui:ForEachRow.Body>
+    </ui:ForEachRow>
+    <ui:ReadRange AddHeaders="True" DataTable="[constantsTable]" DisplayName="Read Range Workbook Constants" Range="{x:Null}" SheetName="Constants" WorkbookPath="[in_WorkbookPath]" sap2010:WorkflowViewState.IdRef="ReadRange_Constants" />
+    <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[constantsTable]" DisplayName="For each constant" sap2010:WorkflowViewState.IdRef="ForEachRow_Constants">
+      <ui:ForEachRow.Body>
+        <ActivityAction x:TypeArguments="sdata:DataRow">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="sdata:DataRow" Name="CurrentRow" />
+          </ActivityAction.Argument>
+          <ui:InvokeWorkflowFile DisplayName="Remember constant" sap2010:WorkflowViewState.IdRef="Invoke_RememberConstant" WorkflowFileName="Coded/RememberSetting.cs">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="settings">[io_Config]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="name">[Convert.ToString(CurrentRow["Name"], CultureInfo.InvariantCulture)]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="value">[Convert.ToString(CurrentRow["Value"], CultureInfo.InvariantCulture)]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+        </ActivityAction>
+      </ui:ForEachRow.Body>
+    </ui:ForEachRow>
+    <ui:ReadRange AddHeaders="True" DataTable="[assetsTable]" DisplayName="Read Range Workbook Assets" Range="{x:Null}" SheetName="Assets" WorkbookPath="[in_WorkbookPath]" sap2010:WorkflowViewState.IdRef="ReadRange_Assets" />
+    <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[assetsTable]" DisplayName="For each asset" sap2010:WorkflowViewState.IdRef="ForEachRow_Assets">
+      <ui:ForEachRow.Body>
+        <ActivityAction x:TypeArguments="sdata:DataRow">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="sdata:DataRow" Name="CurrentRow" />
+          </ActivityAction.Argument>
+          <ui:LogMessage DisplayName="Log asset placeholder" Level="Info" Message="[&quot;Orchestrator asset '&quot; + Convert.ToString(CurrentRow[&quot;Name&quot;], CultureInfo.InvariantCulture) + &quot;' would be read from asset '&quot; + Convert.ToString(CurrentRow[&quot;Asset&quot;], CultureInfo.InvariantCulture) + &quot;'. This run keeps the value from the Settings sheet.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_Asset" />
+        </ActivityAction>
+      </ui:ForEachRow.Body>
+    </ui:ForEachRow>
+  </Sequence>
+</Activity>

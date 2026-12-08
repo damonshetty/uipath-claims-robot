@@ -1,0 +1,122 @@
+:root {
+  color: #1c2430;
+  background: #e7e1d6;
+  font-family: "Segoe UI", "Source Sans 3", sans-serif;
+  line-height: 1.45;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 46rem;
+  padding: 1.5rem;
+}
+
+.banner {
+  background: #f4efe4;
+  border-left: 6px solid #8a5a12;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a5a12;
+}
+
+h1 {
+  margin: 0.2rem 0;
+  font-size: 1.6rem;
+}
+
+header p:last-child {
+  margin-bottom: 0;
+}
+
+main {
+  display: grid;
+  gap: 1rem;
+}
+
+form, .result {
+  background: #fffdf8;
+  border: 1px solid #c8bfb0;
+  padding: 1rem 1.25rem;
+}
+
+legend {
+  font-weight: 650;
+  padding: 0 0.3rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+label {
+  font-size: 0.92rem;
+}
+
+input[type="text"], select {
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #8d8376;
+  background: #fff;
+}
+
+.hint, .error {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+}
+
+.hint {
+  color: #5c564c;
+}
+
+.error {
+  color: #8d1d18;
+  min-height: 1.2rem;
+}
+
+.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #1f3b2c;
+  background: #1f3b2c;
+  color: #f4efe4;
+  cursor: pointer;
+}
+
+button[type="reset"] {
+  background: #fffdf8;
+  color: #1f3b2c;
+}
+
+.result p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid #e4dccf;
+  padding-bottom: 0.35rem;
+}
+
+.result h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}

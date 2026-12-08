@@ -1,0 +1,26 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Check JSON and XAML
+        run: python3 scripts/validate_repo.py
+
+      - name: Run .NET tests
+        run: dotnet test tests/ClaimsRobot.Core.Tests/ClaimsRobot.Core.Tests.csproj --configuration Release
+
+      # UiPath Studio is Windows-only and is not invoked here.
+      # Packing or running the robot would need the UiPath CLI on a Windows agent.

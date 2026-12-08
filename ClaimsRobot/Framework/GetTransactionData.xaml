@@ -1,0 +1,75 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="GetTransactionData"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:String))" />
+    <x:Property Name="out_Found" Type="OutArgument(x:Boolean)" />
+    <x:Property Name="out_Reference" Type="OutArgument(x:String)" />
+    <x:Property Name="out_ClaimantId" Type="OutArgument(x:String)" />
+    <x:Property Name="out_ClaimType" Type="OutArgument(x:String)" />
+    <x:Property Name="out_Amount" Type="OutArgument(x:String)" />
+    <x:Property Name="out_ResidencyConfirmed" Type="OutArgument(x:String)" />
+    <x:Property Name="out_Flags" Type="OutArgument(x:String)" />
+    <x:Property Name="out_EvidenceFileName" Type="OutArgument(x:String)" />
+    <x:Property Name="out_EvidenceContentType" Type="OutArgument(x:String)" />
+    <x:Property Name="out_DisplayName" Type="OutArgument(x:String)" />
+    <x:Property Name="out_IdempotencyKey" Type="OutArgument(x:String)" />
+    <x:Property Name="out_RetryCount" Type="OutArgument(x:Int32)" />
+  </x:Members>
+  <sap2010:ExpressionActivityEditor.ExpressionActivityEditor>C#</sap2010:ExpressionActivityEditor.ExpressionActivityEditor>
+  <sap2010:WorkflowViewState.IdRef>GetTransactionData_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Get transaction data" sap2010:WorkflowViewState.IdRef="Sequence_GetTransaction">
+    <If Condition="[!File.Exists(in_Config[&quot;QueueFile&quot;])]" DisplayName="Queue missing" sap2010:WorkflowViewState.IdRef="If_QueueMissing">
+      <If.Then>
+        <ui:InvokeWorkflowFile DisplayName="Dispatch" sap2010:WorkflowViewState.IdRef="Invoke_Dispatch" WorkflowFileName="Framework/Dispatch.xaml">
+          <ui:InvokeWorkflowFile.Arguments>
+            <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_Config">[in_Config]</InArgument>
+          </ui:InvokeWorkflowFile.Arguments>
+        </ui:InvokeWorkflowFile>
+      </If.Then>
+    </If>
+    <ui:InvokeWorkflowFile DisplayName="Take next transaction" sap2010:WorkflowViewState.IdRef="Invoke_TakeNext" WorkflowFileName="Coded/TakeNextTransaction.cs">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="queuePath">[in_Config["QueueFile"]]</InArgument>
+        <OutArgument x:TypeArguments="x:Boolean" x:Key="Found">[out_Found]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="Reference">[out_Reference]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="ClaimantId">[out_ClaimantId]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="ClaimType">[out_ClaimType]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="Amount">[out_Amount]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="ResidencyConfirmed">[out_ResidencyConfirmed]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="Flags">[out_Flags]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="EvidenceFileName">[out_EvidenceFileName]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="EvidenceContentType">[out_EvidenceContentType]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="DisplayName">[out_DisplayName]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="IdempotencyKey">[out_IdempotencyKey]</OutArgument>
+        <OutArgument x:TypeArguments="x:Int32" x:Key="RetryCount">[out_RetryCount]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+  </Sequence>
+</Activity>

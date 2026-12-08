@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\ClaimsRobot\Coded\ClaimRules.cs" Link="ClaimRules.cs" />
+    <Compile Include="..\..\ClaimsRobot\Coded\IntakeQueue.cs" Link="IntakeQueue.cs" />
+    <Compile Include="..\..\ClaimsRobot\Coded\ClaimsApiClient.cs" Link="ClaimsApiClient.cs" />
+    <Compile Include="..\..\ClaimsRobot\Coded\RobotConfig.cs" Link="RobotConfig.cs" />
+    <Compile Include="..\..\ClaimsRobot\Coded\ResultsTable.cs" Link="ResultsTable.cs" />
+  </ItemGroup>
+</Project>
